@@ -1,0 +1,43 @@
+name: Upload TPS problem to TOJ
+
+# Converts the selected problems with tps2toj and adds / updates them on TOJ.
+# Required repository secrets: TOJ_URL, TOJ_MAIL, TOJ_PASSWORD (kernel account).
+# `add` records the new TOJ problem ids in .toj.json and commits it back.
+
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        description: 'add: create new TOJ problems, update: overwrite existing ones (needs .toj.json)'
+        type: choice
+        required: true
+        options:
+          - add
+          - update
+      problems:
+        description: 'Problem labels to upload'
+      status:
+        description: 'default = hidden for add, unchanged for update'
+        type: choice
+        default: default
+        options:
+          - default
+          - online
+          - contest
+          - hidden
+
+jobs:
+  upload:
+    permissions:
+      contents: write
+    uses: tobiichi3227/tps-actions/.github/workflows/upload-toj.yml@dev
+    with:
+      action: ${{ github.event.inputs.action }}
+      problems: ${{ github.event.inputs.problems }}
+      status: ${{ github.event.inputs.status }}
+      timeout-minutes: 30
+    # `secrets: inherit` does not work across different owners (TFcis -> tobiichi3227), pass them explicitly
+    secrets:
+      TOJ_URL: ${{ secrets.TOJ_URL }}
+      TOJ_MAIL: ${{ secrets.TOJ_MAIL }}
+      TOJ_PASSWORD: ${{ secrets.TOJ_PASSWORD }}
